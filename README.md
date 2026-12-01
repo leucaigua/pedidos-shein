@@ -81,13 +81,14 @@ The home page shows two self-hosted social sections instead of paid third-party 
 
 ### `TikTokCarousel.tsx`
 
-Auto-scrolling carousel of TikTok videos with hover-to-play preview and arrow navigation.
-Video URLs are hardcoded in the `VIDEOS` array at the top of the file — thumbnails and
-titles are fetched at runtime from TikTok's public **oEmbed** endpoint (no API key). If a
-thumbnail can't be fetched it falls back to a plain card that still links to the video.
+Auto-scrolling carousel using the official TikTok iframe player. Videos render
+without an oEmbed request or a thumbnail (TikTok no longer guarantees thumbnail
+metadata). Players load lazily, have playback controls, and start paused/muted.
+Each card also links directly to TikTok. Scrolling pauses on hover or keyboard
+focus; visitors can use arrows or swipe.
 
 - **To update:** paste/replace the TikTok links in the `VIDEOS` array.
-- Optional `PROXY` constant to route oEmbed calls through a caching Cloudflare Worker.
+- Player reference: https://developers.tiktok.com/docs/en/embed-player
 
 ### `InstagramFeed.tsx`
 
@@ -235,15 +236,13 @@ El home muestra dos secciones sociales propias en lugar de widgets de pago de te
 
 ### `TikTokCarousel.tsx`
 
-Carrusel con auto-scroll de videos de TikTok, con previsualización al pasar el mouse
-(reproduce el video mudo) y navegación por flechas. Las URLs de los videos están fijas en
-el arreglo `VIDEOS` al inicio del archivo — las miniaturas y títulos se obtienen en tiempo
-real desde el endpoint público **oEmbed** de TikTok (sin API key). Si una miniatura no se
-puede cargar, muestra una tarjeta simple que igual enlaza al video.
+Carrusel con auto-scroll que usa el reproductor iframe oficial de TikTok.
+No depende de oEmbed ni de miniaturas, que ya no siempre aparecen en su respuesta.
+Los reproductores cargan de forma diferida, incluyen controles y comienzan en
+pausa y silenciados. Cada tarjeta conserva un enlace directo a TikTok.
+El desplazamiento se pausa al pasar el mouse o enfocar con el teclado.
 
 - **Para actualizar:** pega/reemplaza los enlaces de TikTok en el arreglo `VIDEOS`.
-- Constante `PROXY` opcional para enrutar las llamadas oEmbed por un Worker de Cloudflare
-  con caché.
 
 ### `InstagramFeed.tsx`
 
@@ -396,3 +395,15 @@ revisión del producto antes de comprarlo.
 Pruebas locales: `npm test`. Las pruebas de rutas usan una base simulada; antes
 de producción verificar en una base de staging que un cliente no pueda modificar
 `rol`, y que dos pedidos simultáneos con el mismo cupón solo permitan uno.
+
+### Verificación del feed — 1 de diciembre de 2026
+
+Se desplegó el Worker actualizado en Cloudflare (versión `0febef19`, anterior
+`da0f279c`). El cron existente ya corre diariamente a las 03:00 UTC. La API de
+Meta devuelve `instagram_reconnect_required`: la autorización guardada debe
+renovarse para volver a mostrar publicaciones. Reconectar la cuenta existente
+`@shein.maturin` desde Meta for Developers y actualizar la clave `token` del
+namespace KV `IG` en Cloudflare; no pegar credenciales en el repositorio ni chat.
+El siguiente `/feed` valida la conexión y repuebla la caché con URLs actuales.
+`/set-token` requiere configurar primero el secreto `ADMIN_KEY`; sin ese secreto
+el endpoint queda deshabilitado. Alternativamente, actualizar `token` desde KV.
