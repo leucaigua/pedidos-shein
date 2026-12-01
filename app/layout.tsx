@@ -44,6 +44,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className="h-full antialiased">
+      <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7215490084759906"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="min-h-full flex flex-col bg-[#FAFAFA] text-[#212121]">
         {/* Inicializa el consentimiento antes de arrancar GTM y Analytics.
             afterInteractive evita renderizar un script nativo durante la hidratación. */}
