@@ -22,8 +22,7 @@ const VIDEOS = [
 
 const TIKTOK_PROFILE = 'https://www.tiktok.com/@shein.maturin';
 
-// The official player works directly from the post ID. oEmbed no longer
-// guarantees a thumbnail, so rendering must not depend on that response.
+// Local covers link directly to the corresponding TikTok post.
 const videos = VIDEOS.map((url) => ({ url, id: url.split('/').pop()! }));
 
 export default function TikTokCarousel() {
@@ -108,18 +107,21 @@ export default function TikTokCarousel() {
         >
           <div className="pstk-track">
             {loop.map((v, i) => (
-              <div key={`${v.id}-${i}`} className="pstk-card">
-                <iframe
-                  title={`Pedido de @shein.maturin en TikTok · video ${i % videos.length + 1}`}
-                  src={`https://www.tiktok.com/player/v1/${v.id}?autoplay=0&muted=1&controls=1&music_info=0&description=0`}
-                  loading="lazy"
-                  allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                  allowFullScreen
-                />
-                <a className="pstk-video-link" href={v.url} target="_blank" rel="noopener noreferrer">
-                  Ver en TikTok ↗
-                </a>
-              </div>
+              <a
+                key={`${v.id}-${i}`}
+                className="pstk-card"
+                href={v.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Ver video ${i % videos.length + 1} de @shein.maturin en TikTok`}
+              >
+                <div className="pstk-cover">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/tiktok/${v.id}.jpg`} alt="Pedido de @shein.maturin" loading="lazy" width={280} height={498} />
+                  <span className="pstk-play" aria-hidden="true">▶</span>
+                </div>
+                <span className="pstk-video-link">Ver en TikTok ↗</span>
+              </a>
             ))}
           </div>
         </div>
@@ -229,11 +231,24 @@ export default function TikTokCarousel() {
           border-radius: 14px;
           background: #1a1a1a;
         }
-        .pstk-card :global(iframe) {
-          width: 100%;
-          aspect-ratio: 9 / 16;
-          border: 0;
-          display: block;
+        .pstk-card { display: block; text-decoration: none; }
+        .pstk-card:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+        .pstk-cover { position: relative; aspect-ratio: 9 / 16; }
+        .pstk-cover :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .pstk-play {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          display: grid;
+          place-items: center;
+          width: 64px;
+          height: 64px;
+          color: white;
+          background: rgba(0, 0, 0, 0.6);
+          border-radius: 50%;
+          font-size: 28px;
+          pointer-events: none;
         }
         .pstk-video-link {
           display: block;

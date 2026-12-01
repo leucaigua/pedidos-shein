@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import highlightedPosts from '@/lib/instagram-posts.json';
 
 /* ------------------------------------------------------------
    MODO A (recomendado): feed automático desde tu Worker.
@@ -14,20 +15,13 @@ const MAX_POSTS = 12; // 6 columnas × 2 filas en desktop
 
 type Post = { img: string; link: string; type?: string; caption?: string };
 
-/* ------------------------------------------------------------
-   MODO B (fallback / lanzamiento inmediato): lista manual.
-   Sube las imágenes a tu propio hosting (carpeta /public, tu CDN,
-   etc.) y enlaza cada una al post real. Se usa automáticamente
-   si FEED_URL está vacío o si el Worker no responde.
-   ------------------------------------------------------------ */
-const MANUAL_POSTS: Post[] = [
-  // ⬇️ Reemplaza con tus imágenes y enlaces reales ⬇️
-  // { img: '/ig/post1.jpg', link: 'https://www.instagram.com/p/CODIGO1/', type: 'IMAGE' },
-];
+// Real, locally stored covers from this account's public posts. These keep
+// the section useful while Meta authorization is unavailable.
+const MANUAL_POSTS: Post[] = highlightedPosts;
 
 export default function InstagramFeed() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [posts, setPosts] = useState<Post[]>([]);
+  const [posts, setPosts] = useState<Post[]>(MANUAL_POSTS);
   const [failedImages, setFailedImages] = useState<string[]>([]);
 
   useEffect(() => {
@@ -69,7 +63,7 @@ export default function InstagramFeed() {
         <p className="psig-empty">Descubre nuestros pedidos y novedades en <a href={IG_PROFILE} target="_blank" rel="noopener noreferrer">@shein.maturin</a>.</p>
       )}
 
-      <div className="psig-grid" aria-label="Publicaciones recientes de Instagram">
+      <div className="psig-grid" aria-label="Publicaciones de Instagram">
         {posts.slice(0, MAX_POSTS).map((p, i) => (
           <a
             key={i}

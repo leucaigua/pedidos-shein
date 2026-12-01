@@ -3,7 +3,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import TikTokCarousel from '@/components/TikTokCarousel';
 import InstagramFeed from '@/components/InstagramFeed';
-import { Camera, Calculator, CheckCircle, Truck, ShieldCheck, MessageCircle, Star, Sparkles, ShoppingBag, ArrowRight } from 'lucide-react';
+import { Camera, Calculator, CheckCircle, Truck, ShieldCheck, MessageCircle, Star, Sparkles, ArrowRight } from 'lucide-react';
 
 const COMO_FUNCIONA = [
   { icon: Camera, paso: '1', titulo: 'Sube tus capturas', desc: 'Toma una captura de cada producto en SHEIN con el precio visible y súbelas — una o varias a la vez. Cada captura es un artículo de tu pedido.' },
@@ -33,57 +33,122 @@ const TESTIMONIOS = [
 export default function LandingPage() {
   return (
     <div className="flex flex-col min-h-screen">
+      <Link
+        href="/catalogo"
+        className="bg-[#FFD700] px-4 py-2 text-center text-sm font-semibold text-[#1A1A1A] transition-colors hover:bg-[#FACC15]"
+      >
+        ¡Nuevo! Ya puedes comprar directo desde nuestro catálogo · <span className="underline underline-offset-2">Ver catálogo →</span>
+      </Link>
       <Navbar />
 
       {/* Hero */}
-      <section className="bg-[#1A1A1A] text-white py-20 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <span className="inline-block bg-white/10 text-white/80 text-xs font-medium px-3 py-1 rounded-full mb-5 uppercase tracking-widest">
-            Envío aéreo con ZOOM Casilleros
-          </span>
-          <h1 className="text-4xl md:text-6xl font-display font-bold mb-5 leading-tight">
-            Trae lo que quieras de SHEIN directo a tus manos en Venezuela
-          </h1>
-          <p className="text-lg text-gray-400 mb-8 max-w-2xl mx-auto">
-            Compra cualquier producto de SHEIN sin tarjeta internacional.
-            Nosotros lo compramos por ti y te lo enviamos en días.
-          </p>
-          <div className="flex justify-center">
-            <Link href="/pedir" className="bg-white text-[#1A1A1A] font-bold px-8 py-4 rounded-xl text-base hover:bg-gray-100 transition-colors">
-              Hacer mi pedido
-            </Link>
-          </div>
-          <p className="mt-6 text-sm text-gray-500">
-            ✓ Sin tarjeta internacional · ✓ Pago en Bs, Zelle y Binance · ✓ Atención por WhatsApp
-          </p>
-        </div>
-      </section>
-
-      {/* CTA — catálogo ya disponible */}
-      <section className="bg-[#1A1A1A] px-4 pb-14 -mt-6">
-        <div className="max-w-4xl mx-auto">
-          <Link
-            href="/catalogo"
-            className="group relative flex flex-col sm:flex-row items-center gap-5 overflow-hidden rounded-3xl border border-[#FFD700]/25 bg-gradient-to-br from-[#FFD700]/10 to-[#1A1A1A] p-6 md:p-8 transition-colors hover:border-[#FFD700]/50"
-          >
-            <div className="flex-shrink-0 w-14 h-14 bg-[#FFD700]/15 rounded-2xl flex items-center justify-center">
-              <ShoppingBag className="w-7 h-7 text-[#FFD700]" />
-            </div>
-            <div className="flex-1 text-center sm:text-left">
-              <span className="inline-block bg-[#FFD700] text-[#1A1A1A] text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-2 uppercase tracking-widest">
-                ¡Nuevo!
-              </span>
-              <h2 className="text-2xl md:text-3xl font-display font-bold text-white mb-1">
-                Nuestro catálogo ya está disponible
-              </h2>
-              <p className="text-gray-300 text-sm md:text-base">
-                Explora productos listos para pedir y haz tu compra directamente desde aquí.
-              </p>
-            </div>
-            <span className="flex-shrink-0 inline-flex items-center gap-2 bg-[#FFD700] text-[#1A1A1A] font-bold px-6 py-3 rounded-xl transition-transform group-hover:scale-105">
-              Ver catálogo <ArrowRight className="w-4 h-4" />
+      <section
+        className="relative overflow-hidden bg-[#0D0D0D] bg-cover bg-center text-white"
+        style={{
+          backgroundImage: 'linear-gradient(90deg, rgba(10,10,10,.94) 0%, rgba(10,10,10,.86) 48%, rgba(10,10,10,.68) 100%), radial-gradient(700px 420px at 85% 15%, rgba(250,204,21,.10), transparent 70%), url("https://images.unsplash.com/photo-1449247666642-264389f5f5b1?auto=format&fit=crop&w=2000&q=70")',
+        }}
+      >
+        <div className="max-w-6xl mx-auto px-5 md:px-8 py-12 md:py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-[1.08fr_.92fr] gap-10 lg:gap-14 items-center">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.07] px-3.5 py-2 text-xs md:text-sm text-[#D4D4D4] font-medium">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_0_4px_rgba(74,222,128,.14)]" />
+              Envío aéreo desde Miami · Asegurado con ZOOM
             </span>
-          </Link>
+
+            <h1 className="mt-6 mb-5 max-w-[680px] text-[38px] sm:text-5xl lg:text-[58px] font-display font-bold leading-[1.06] tracking-tight">
+              Compra en SHEIN <span className="text-[#FFD700]">sin tarjeta internacional</span>
+            </h1>
+
+            <p className="max-w-xl text-base md:text-lg leading-relaxed text-[#CFCFCF]">
+              Mándanos las capturas, te damos el <strong className="text-white">precio final con envío incluido</strong> y apartas tu pedido con <strong className="text-white">solo el 60%</strong>. Llega a Venezuela en <strong className="text-white">10–15 días hábiles</strong>.
+            </p>
+
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 mt-8 mb-7">
+              <Link href="/pedir" className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-[#FFD700] px-6 py-4 text-base font-bold text-[#1A1400] shadow-[0_10px_30px_-10px_rgba(250,204,21,.55)] transition-transform hover:-translate-y-0.5">
+                Cotizar mi pedido
+                <ArrowRight className="w-[18px] h-[18px]" />
+              </Link>
+              <Link href="#como-funciona" className="inline-flex items-center justify-center rounded-xl border border-white/20 px-6 py-4 text-base font-semibold text-[#EEEEEE] transition-colors hover:bg-white/[0.07]">
+                Ver cómo funciona
+              </Link>
+            </div>
+
+            <ul className="grid gap-2.5 text-sm md:text-[15px] text-[#E5E5E5]">
+              <li className="flex items-center gap-2"><CheckCircle className="w-[18px] h-[18px] text-emerald-400" /> Precio final antes de pagar</li>
+              <li className="flex items-center gap-2"><ShieldCheck className="w-[18px] h-[18px] text-emerald-400" /> Seguro de carga incluido</li>
+              <li className="flex items-center gap-2"><MessageCircle className="w-[18px] h-[18px] text-emerald-400" /> Te acompañamos por WhatsApp</li>
+            </ul>
+
+            <div className="mt-7 flex flex-wrap items-center gap-2 border-t border-white/10 pt-5">
+              <small className="mr-1 text-xs text-[#A3A3A3]">Paga como prefieras:</small>
+              {['Pago Móvil (Bs)', 'Zelle', 'Binance Pay', 'Efectivo USD'].map((metodo) => (
+                <span key={metodo} className="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-xs md:text-[13px] font-semibold">
+                  {metodo}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="relative min-h-[400px] md:min-h-[470px] max-w-[500px] w-full mx-auto lg:mx-0">
+            <div className="absolute inset-y-0 left-0 right-[40px] md:right-[70px] bottom-[60px] md:bottom-[40px] overflow-hidden rounded-[22px] border border-white/10 bg-gradient-to-br from-[#2B2B2B] to-[#141414] shadow-[0_30px_60px_-25px_rgba(0,0,0,.8)]">
+              <video
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                poster="/tiktok/7555879547858701579.jpg"
+                className="h-full w-full object-cover"
+                aria-label="Video de ejemplo de un pedido recibido"
+              >
+                <source src="https://assets.mixkit.co/videos/42125/42125-720.mp4" type="video/mp4" />
+                <source src="https://assets.mixkit.co/videos/42125/42125-360.mp4" type="video/mp4" />
+              </video>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+              <span className="absolute bottom-3.5 left-3.5 z-10 rounded-lg bg-black/60 px-2.5 py-1.5 text-xs text-white backdrop-blur-md">
+                📦 Así llegan los pedidos
+              </span>
+            </div>
+
+            <div className="absolute top-[18px] right-0 hidden sm:flex items-center gap-2.5 rounded-[14px] border border-white/10 bg-[#161616] px-3.5 py-3 text-[13px]">
+              <span className="tracking-wider text-[#FFD700]">★★★★★</span>
+              <span>Cientos de pedidos<br /><span className="text-[#A3A3A3]">entregados en Venezuela</span></span>
+            </div>
+
+            <div className="absolute bottom-0 right-0 w-[250px] sm:w-[300px] rounded-[18px] bg-white p-4 sm:p-[18px] text-[#111] shadow-[0_30px_60px_-20px_rgba(0,0,0,.7)]">
+              <h4 className="mb-2.5 flex justify-between text-[11px] font-bold uppercase tracking-wide text-[#777]">
+                <span>Ejemplo de cotización</span>
+                <span className="text-green-600">✓ Sin sorpresas</span>
+              </h4>
+              <div className="space-y-0 text-[13px]">
+                {[
+                  ['Vestido floral · M', '$14.90'],
+                  ['Sandalias · 38', '$11.50'],
+                  ['Set de accesorios', '$6.20'],
+                  ['Envío aéreo + seguro', '$12.40'],
+                ].map(([concepto, precio]) => (
+                  <div key={concepto} className="flex justify-between border-b border-dashed border-[#E5E5E5] py-1.5">
+                    <span className="text-[#555]">{concepto}</span>
+                    <span>{precio}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 flex items-baseline justify-between">
+                <span className="text-[13px] text-[#555]">Total final</span>
+                <b className="font-display text-[24px]">$45.00</b>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <div className="rounded-[10px] bg-[#FEF9C3] px-2.5 py-2 text-[11px] text-[#555]">
+                  Hoy (60%)
+                  <strong className="block text-[15px] text-[#111]">$27.00</strong>
+                </div>
+                <div className="rounded-[10px] bg-[#F5F5F5] px-2.5 py-2 text-[11px] text-[#555]">
+                  Al retirar (40%)
+                  <strong className="block text-[15px] text-[#111]">$18.00</strong>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

@@ -81,14 +81,12 @@ The home page shows two self-hosted social sections instead of paid third-party 
 
 ### `TikTokCarousel.tsx`
 
-Auto-scrolling carousel using the official TikTok iframe player. Videos render
-without an oEmbed request or a thumbnail (TikTok no longer guarantees thumbnail
-metadata). Players load lazily, have playback controls, and start paused/muted.
-Each card also links directly to TikTok. Scrolling pauses on hover or keyboard
-focus; visitors can use arrows or swipe.
+Auto-scrolling carousel of locally stored TikTok covers. Clicking anywhere
+on a card opens its original TikTok video in a new tab. No embedded player or
+oEmbed request is loaded. Visitors can use arrows or swipe; scrolling pauses
+on hover or keyboard focus.
 
-- **To update:** paste/replace the TikTok links in the `VIDEOS` array.
-- Player reference: https://developers.tiktok.com/docs/en/embed-player
+- **To update:** edit `VIDEOS` and run `npm run thumbnails:tiktok` to save covers.
 
 ### `InstagramFeed.tsx`
 
@@ -236,13 +234,9 @@ El home muestra dos secciones sociales propias en lugar de widgets de pago de te
 
 ### `TikTokCarousel.tsx`
 
-Carrusel con auto-scroll que usa el reproductor iframe oficial de TikTok.
-No depende de oEmbed ni de miniaturas, que ya no siempre aparecen en su respuesta.
-Los reproductores cargan de forma diferida, incluyen controles y comienzan en
-pausa y silenciados. Cada tarjeta conserva un enlace directo a TikTok.
-El desplazamiento se pausa al pasar el mouse o enfocar con el teclado.
-
-- **Para actualizar:** pega/reemplaza los enlaces de TikTok en el arreglo `VIDEOS`.
+Carrusel de portadas locales. Al pulsar cualquier parte de una tarjeta,
+se abre su video original en TikTok en una pestaña nueva. No carga reproductores
+embebidos. Para actualizar, edita `VIDEOS` y ejecuta `npm run thumbnails:tiktok`.
 
 ### `InstagramFeed.tsx`
 
@@ -407,3 +401,18 @@ namespace KV `IG` en Cloudflare; no pegar credenciales en el repositorio ni chat
 El siguiente `/feed` valida la conexión y repuebla la caché con URLs actuales.
 `/set-token` requiere configurar primero el secreto `ADMIN_KEY`; sin ese secreto
 el endpoint queda deshabilitado. Alternativamente, actualizar `token` desde KV.
+
+### Miniaturas locales de respaldo
+
+Las ocho portadas de TikTok se guardan en `public/tiktok`; cada portada enlaza directamente
+al video original en TikTok. Instagram utiliza
+12 publicaciones destacadas de la cuenta existente, con portadas en
+`public/instagram` y un manifiesto `lib/instagram-posts.json`. Se muestran desde
+el primer render y se reemplazan por el feed en vivo cuando Meta vuelve a
+responder. Estas portadas son una selección fija: no indican que la conexión
+automática de Meta esté recuperada.
+
+Para actualizar las portadas públicas sin credenciales:
+`npm run thumbnails:tiktok` y `npm run thumbnails:instagram`.
+Los scripts validan el post y el host de imagen; no son necesarios durante
+el build ni descargan nada desde el navegador del visitante.
