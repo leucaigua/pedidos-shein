@@ -373,3 +373,26 @@ La sección del inicio conserva el enlace al perfil cuando el feed está tempora
 no disponible y muestra un enlace al post si una miniatura falla.
 
 Pruebas: `node --test tests/instagram-feed-worker.test.mjs`.
+
+## Seguridad de pedidos y perfiles
+
+Antes de desplegar esta versión, ejecutar `supabase-migration-security.sql` en
+Supabase SQL Editor. Restringe las columnas editables del perfil y crea la RPC
+`crear_pedido_seguro`, accesible únicamente por `service_role`. El pedido y el
+canje del cupón se guardan en una transacción con bloqueo de la fila del cupón.
+La migración también está incluida al final de `supabase-schema.sql`.
+
+El checkout envía el token de sesión; el servidor deriva de él la identidad y
+el email del propietario. Los invitados quedan sin identidad asociada.
+Los precios y pesos del catálogo se leen de la base de datos. Para capturas,
+`verify-price` firma los valores extraídos durante 24 horas. Se puede configurar
+`ORDER_QUOTE_SECRET` (solo servidor); si no existe, se usa la clave service role.
+Rotar esa clave invalida las firmas anteriores. Los artículos de capturas que
+ya estaban en carritos antes de esta versión deben analizarse de nuevo.
+Los ajustes manuales de precios y pesos siguen disponibles para admins.
+Una captura manipulada puede engañar al análisis: sigue siendo necesaria la
+revisión del producto antes de comprarlo.
+
+Pruebas locales: `npm test`. Las pruebas de rutas usan una base simulada; antes
+de producción verificar en una base de staging que un cliente no pueda modificar
+`rol`, y que dos pedidos simultáneos con el mismo cupón solo permitan uno.

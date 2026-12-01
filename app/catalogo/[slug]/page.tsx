@@ -90,7 +90,7 @@ export default function ProductoDetallePage() {
   }
 
   const imagenes = producto.imagenes?.length ? producto.imagenes : [producto.imagen_url].filter(Boolean);
-  const peso = producto.peso_estimado_kg;
+  const peso = varianteSel?.peso_kg ?? producto.peso_estimado_kg;
   const subtotal = producto.precio_usd * cantidad;
   const envioEst = calcularEnvioAereo(peso * cantidad);
   const totalEst = subtotal + envioEst;

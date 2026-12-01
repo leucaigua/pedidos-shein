@@ -2,10 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { generarCodigoPedido, calcularDesgloseCarrito } from '@/lib/calculations';
 import { getConfig } from '@/lib/config';
-import { esAdmin, tokenDeRequest } from '@/lib/auth';
+import { esAdmin, tokenDeRequest, usuarioDeToken } from '@/lib/auth';
+import { prepararItems, validarImporte } from '@/lib/orderPricing';
+import { aplicarRateLimit } from '@/lib/rateLimit';
 import { notificarNuevoPedidoTelegram } from '@/lib/telegram';
 
 export async function POST(req: NextRequest) {
+  const limite = aplicarRateLimit(req, 'crear-pedido', 15, 60_000);
+  if (limite) return limite;
   try {
     const body = await req.json();
     const {
@@ -20,14 +24,12 @@ export async function POST(req: NextRequest) {
       costo_envio,
       costo_proteccion,
       comision,
-      items,
+      items: itemsInput,
       codigo_cupon,
-      user_id,
-      cliente_email,
       checkout_session_id,
     } = body;
 
-    if (!cliente_nombre || !cliente_telefono || !items?.length) {
+    if (!cliente_nombre || !cliente_telefono || !Array.isArray(itemsInput) || !itemsInput.length) {
       return NextResponse.json(
         { error: 'Faltan datos requeridos' },
         { status: 400 }
@@ -41,7 +43,20 @@ export async function POST(req: NextRequest) {
     //   finales, se respetan tal cual los envía el panel.
     // • Cliente/invitado (checkout): se RECALCULAN en el servidor a partir de
     //   los ítems y la config (comisión, seguro). Los montos del body se ignoran.
-    const admin = await esAdmin(tokenDeRequest(req));
+    const token = tokenDeRequest(req);
+    const user = await usuarioDeToken(token);
+    if (token && !user) return NextResponse.json({ error: 'Sesión vencida. Inicia sesión de nuevo.' }, { status: 401 });
+    const admin = user ? await esAdmin(token) : false;
+    let items;
+    try {
+      items = await prepararItems(itemsInput, admin, async (id) => {
+        const { data, error } = await supabase.from('catalogo').select('*').eq('id', id).maybeSingle();
+        if (error) throw new Error('No se pudo verificar el catálogo');
+        return data;
+      });
+    } catch (error) {
+      return NextResponse.json({ error: (error as Error).message }, { status: 400 });
+    }
 
     let subtotalCalc: number;
     let envioCalc: number;
@@ -49,19 +64,14 @@ export async function POST(req: NextRequest) {
     let comisionCalc: number;
 
     if (admin) {
-      subtotalCalc = Number(subtotal || 0);
-      envioCalc = Number(costo_envio || 0);
-      proteccionCalc = Number(costo_proteccion || 0);
-      comisionCalc = Number(comision || 0);
+      subtotalCalc = validarImporte(subtotal ?? 0);
+      envioCalc = validarImporte(costo_envio ?? 0);
+      proteccionCalc = validarImporte(costo_proteccion ?? 0);
+      comisionCalc = validarImporte(comision ?? 0);
     } else {
       const config = await getConfig();
-      const itemsCalc = (items as Array<Record<string, unknown>>).map((i) => ({
-        precio_usd: Number(i.precio_usd) || 0,
-        cantidad: Math.max(1, Number(i.cantidad) || 1),
-        peso_kg: Number(i.peso_kg) || 0,
-      }));
       const desglose = calcularDesgloseCarrito(
-        itemsCalc as never,
+        items,
         config.comision_pct,
         config.proteccion_activa,
       );
@@ -71,37 +81,11 @@ export async function POST(req: NextRequest) {
       comisionCalc = desglose.comision;
     }
 
-    const base = subtotalCalc + envioCalc + proteccionCalc + comisionCalc;
-
-    // ── Validar y aplicar cupón (server-side) ───────────────────────────
-    let descuento = 0;
-    let cuponValido: { codigo: string; descuento_pct: number } | null = null;
-
-    if (codigo_cupon) {
-      const { data: cupon } = await supabase
-        .from('cupones')
-        .select('codigo, descuento_pct, usado')
-        .eq('codigo', String(codigo_cupon).trim().toUpperCase())
-        .maybeSingle();
-
-      if (!cupon || cupon.usado) {
-        return NextResponse.json(
-          { error: 'El cupón no es válido o ya fue utilizado.' },
-          { status: 400 }
-        );
-      }
-      cuponValido = { codigo: cupon.codigo, descuento_pct: cupon.descuento_pct };
-      descuento = base * (cupon.descuento_pct / 100);
-    }
-
-    const total = base - descuento;
     const codigo = generarCodigoPedido();
 
-    const { data, error } = await supabase
-      .from('pedidos')
-      .insert({
+    const { data, error } = await supabase.rpc('crear_pedido_seguro', {
+      p_pedido: {
         codigo,
-        estado: 'pendiente_pago',
         cliente_nombre,
         cliente_cedula,
         cliente_telefono,
@@ -113,29 +97,19 @@ export async function POST(req: NextRequest) {
         costo_envio: envioCalc,
         costo_proteccion: proteccionCalc,
         comision: comisionCalc,
-        descuento,
-        codigo_cupon: cuponValido?.codigo ?? null,
-        total,
         items,
-        user_id: user_id ?? null,
-        cliente_email: cliente_email ?? null,
-      })
-      .select()
-      .single();
+        user_id: admin ? null : user?.id ?? null,
+        cliente_email: admin ? null : user?.email?.toLowerCase() ?? null,
+      },
+      p_codigo_cupon: typeof codigo_cupon === 'string' ? codigo_cupon.trim().toUpperCase() : null,
+    });
 
     if (error) {
+      if (error.code === 'P0001') return NextResponse.json({ error: error.message }, { status: 400 });
       console.error('Error al crear pedido:', error);
       return NextResponse.json({ error: 'Error al guardar el pedido' }, { status: 500 });
     }
-
-    // Marcar cupón como usado (uso único)
-    if (cuponValido) {
-      await supabase
-        .from('cupones')
-        .update({ usado: true, usado_en: new Date().toISOString(), pedido_codigo: codigo })
-        .eq('codigo', cuponValido.codigo)
-        .eq('usado', false);
-    }
+    const total = Number(data.total);
 
     // Marcar el checkout abandonado como recuperado (terminó en un pedido).
     if (checkout_session_id) {

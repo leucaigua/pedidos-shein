@@ -35,6 +35,7 @@ interface ItemPedido {
   nombre: string;
   categoria: string;
   precio: number;
+  precio_firma?: string;
   peso: number;
   // Campos opcionales que llena el usuario
   talla: string;
@@ -148,6 +149,7 @@ function PedirContent({ admin }: { admin: boolean }) {
         ...it,
         estado: 'listo',
         precio,
+        precio_firma: data.precio_firma,
         peso,
         categoria,
         nombre: nombreCaptura || categoria || 'Producto SHEIN',
@@ -244,6 +246,7 @@ function PedirContent({ admin }: { admin: boolean }) {
     url_shein: i.url.trim(),
     imagen: i.base64,
     precio_usd: i.precio,
+    precio_firma: i.precio_firma,
     talla: i.talla.trim(),
     color: i.color.trim(),
     cantidad: 1,

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
 import { aplicarRateLimit } from '@/lib/rateLimit';
 
+import { firmarPrecio } from '@/lib/orderPricing';
+
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 const MAX_IMG_BYTES = 6 * 1024 * 1024; // 6 MB
@@ -101,7 +103,7 @@ No incluyas nada más, solo el JSON.`,
       const match = raw.match(/\{[\s\S]*\}/);
       if (match) {
         const parsed = JSON.parse(match[0]);
-        precio = parsed.precio ?? 0;
+        precio = Number(parsed.precio) || 0;
         encontrado = parsed.encontrado ?? false;
         peso_kg = Number(parsed.peso_kg) || 0;
         categoria = parsed.categoria ?? '';
@@ -111,7 +113,7 @@ No incluyas nada más, solo el JSON.`,
       return NextResponse.json({ error: 'No se pudo analizar la imagen' }, { status: 422 });
     }
 
-    if (!encontrado || precio === 0) {
+    if (!encontrado || !Number.isFinite(precio) || precio <= 0 || precio > 1_000_000) {
       return NextResponse.json({
         ok: false,
         encontrado: false,
@@ -121,10 +123,10 @@ No incluyas nada más, solo el JSON.`,
     }
 
     // Salvaguarda: peso razonable (entre 0.1 y 30 kg), por defecto 0.3
-    if (!peso_kg || peso_kg < 0.1) peso_kg = 0.3;
+    if (!Number.isFinite(peso_kg) || peso_kg < 0.1) peso_kg = 0.3;
     if (peso_kg > 30) peso_kg = 30;
 
-    return NextResponse.json({ ok: true, encontrado: true, precio, peso_kg, categoria, nombre });
+    return NextResponse.json({ ok: true, encontrado: true, precio, peso_kg, categoria, nombre, precio_firma: firmarPrecio(precio, peso_kg) });
   } catch (e) {
     console.error('[verify-price]', e);
     return NextResponse.json({ error: 'Error al analizar la imagen' }, { status: 500 });

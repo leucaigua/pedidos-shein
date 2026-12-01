@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useOptionalAdminCotizacion } from '@/components/AdminCotizacionContext';
+import { supabase } from '@/lib/supabase';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { useCart } from '@/components/CartContext';
@@ -192,9 +193,10 @@ export default function CheckoutForm({ admin = false }: { admin?: boolean }) {
     setEnviando(true);
     try {
       if (admin && cotizacion) await cotizacion.guardar();
+      const { data: { session } } = await supabase.auth.getSession();
       const res = await fetch('/api/pedidos', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}) },
         body: JSON.stringify({
           cliente_nombre: form.nombre,
           cliente_cedula: form.cedula,
@@ -211,8 +213,6 @@ export default function CheckoutForm({ admin = false }: { admin?: boolean }) {
           codigo_cupon: cuponAplicado?.codigo ?? null,
           descuento,
           items,
-          user_id: admin ? null : user?.id ?? null,
-          cliente_email: admin ? null : (perfil?.email ?? user?.email ?? '').toLowerCase() || null,
           checkout_session_id: admin ? undefined : getCheckoutSessionId(),
         }),
       });

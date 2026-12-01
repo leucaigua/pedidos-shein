@@ -27,6 +27,7 @@ export interface ItemCarrito {
   cantidad: number;
   peso_kg: number;
   verificado_shein?: boolean;
+  precio_firma?: string;
   // --- Catálogo (dropshipping): opcionales para no romper items existentes ---
   catalogo_id?: string;        // id del producto en la tabla `catalogo`
   external_id?: string;        // id del producto en la fuente (AliExpress)
