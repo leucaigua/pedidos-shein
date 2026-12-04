@@ -36,6 +36,8 @@ export default function Footer() {
             {hayCatalogo && (
               <li><Link href="/catalogo" className="hover:text-white transition-colors">Catálogo</Link></li>
             )}
+            <li><Link href="/acerca-de-nosotros" className="hover:text-white transition-colors">Acerca de nosotros</Link></li>
+            <li><Link href="/contactanos" className="hover:text-white transition-colors">Contáctanos</Link></li>
             <li><Link href="/pedir" className="hover:text-white transition-colors">Hacer pedido</Link></li>
             <li><Link href="/mis-pedidos" className="hover:text-white transition-colors">Seguimiento de pedido</Link></li>
           </ul>

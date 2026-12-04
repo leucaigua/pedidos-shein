@@ -34,7 +34,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-6">
+        <div className="hidden lg:flex items-center gap-6">
           {hayCatalogo && (
             <Link href="/catalogo" className="text-sm font-medium text-[#737373] hover:text-[#1A1A1A] transition-colors">
               Catálogo
@@ -46,13 +46,15 @@ export default function Navbar() {
           <Link href="/mis-pedidos" className="text-sm font-medium text-[#737373] hover:text-[#1A1A1A] transition-colors">
             Rastrear
           </Link>
+          <Link href="/acerca-de-nosotros" className="text-sm font-medium text-[#737373] hover:text-[#1A1A1A] transition-colors">Nosotros</Link>
+          <Link href="/contactanos" className="text-sm font-medium text-[#737373] hover:text-[#1A1A1A] transition-colors">Contacto</Link>
         </div>
 
         {/* Cuenta + Cart + mobile toggle */}
         <div className="flex items-center gap-1">
           <Link
             href={cuentaHref}
-            className="hidden md:flex items-center gap-1.5 text-sm font-medium text-[#737373] hover:text-[#1A1A1A] transition-colors px-3 py-2"
+            className="hidden lg:flex items-center gap-1.5 text-sm font-medium text-[#737373] hover:text-[#1A1A1A] transition-colors px-3 py-2"
           >
             <UserIcon className="w-5 h-5" />
             {cuentaLabel}
@@ -66,7 +68,7 @@ export default function Navbar() {
             )}
           </Link>
           <button
-            className="md:hidden p-2 text-[#1A1A1A]"
+            className="lg:hidden p-2 text-[#1A1A1A]"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Menú"
           >
@@ -77,7 +79,7 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <div className="md:hidden bg-white border-t border-[#E5E5E5] px-4 py-4 flex flex-col gap-4">
+        <div className="lg:hidden bg-white border-t border-[#E5E5E5] px-4 py-4 flex flex-col gap-4">
           {hayCatalogo && (
             <Link href="/catalogo" className="text-sm font-medium text-[#3D3D3D]" onClick={() => setMenuOpen(false)}>
               Catálogo
@@ -89,6 +91,8 @@ export default function Navbar() {
           <Link href="/mis-pedidos" className="flex items-center gap-2 text-sm font-medium text-[#3D3D3D]" onClick={() => setMenuOpen(false)}>
             <Package className="w-4 h-4" /> Rastrear pedido
           </Link>
+          <Link href="/acerca-de-nosotros" className="text-sm font-medium text-[#3D3D3D]" onClick={() => setMenuOpen(false)}>Acerca de nosotros</Link>
+          <Link href="/contactanos" className="text-sm font-medium text-[#3D3D3D]" onClick={() => setMenuOpen(false)}>Contáctanos</Link>
           <Link href={cuentaHref} className="flex items-center gap-2 text-sm font-medium text-[#3D3D3D]" onClick={() => setMenuOpen(false)}>
             <UserIcon className="w-4 h-4" /> {cuentaLabel}
           </Link>
